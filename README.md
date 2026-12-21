@@ -18,11 +18,11 @@ only strong launches, small and early:
 - **Entry** (within 30 slots of creation): real SOL reserve at least 10 SOL,
   creator's own buys at least 2 SOL, at least 4 distinct non-creator buyers,
   sold SOL at most 10% of bought SOL, price up at most 50% from the first
-  trade, creator has not sold. Buy about 0.1 SOL with a tight 35 bps
+  trade, creator has not sold. Buy about 0.12 SOL with a tight 35 bps
   slippage cap, so a buy that would fill after the price already jumped in
   the 2-slot latency is rejected for free instead of chasing.
 - **Adds**: only into confirmed strength (price up at least 10% since the
-  last buy, recent net flow positive), up to about 0.2 SOL per coin.
+  last buy, recent net flow positive), up to about 0.24 SOL per coin.
 - **Exits**: +35% take-profit, -28% stop versus cost, a 14% trailing stop
   once up 18%, creator-sell exit, flow-fade exit, 500-slot maximum hold.
 - **Guardrail pacing**: small probe round trips (about 0.0105 SOL) on
@@ -44,8 +44,9 @@ produce identical action logs.
 
 ## Local results (dev window, own simulator)
 
-Full 24h dev window: net PnL +0.313 SOL, 94 fills, 47 round-trip coins,
-max drawdown 0.7%. Per 6-hour quarter: +0.009 / -0.001 / +0.255 / +0.030
-SOL with 23 round-trip coins each. See `NOTES.md` for the iteration
+Full 24h dev window: net PnL +0.380 SOL, 94 fills, 47 round-trip coins,
+max drawdown 0.8%. Per 6-hour quarter: +0.014 / +0.006 / +0.310 / +0.030
+SOL with 23 round-trip coins each. Official `grade-local` (process driver)
+on the same window: +0.391 SOL, guardrails met. See `NOTES.md` for the iteration
 history and caveats; the dev window is one sample and the final window is
 a different 6 hours.

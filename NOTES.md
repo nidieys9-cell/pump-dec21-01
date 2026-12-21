@@ -15,7 +15,7 @@ parameters were compared per 6-hour quarter and on rolling 6-hour windows,
 not only on the full dev window. `tools/sim.ts` is an own re-implementation
 of the documented market model for fast sweeps; it was validated against
 the official grader (kit pilot sniper: sim -0.493 SOL vs grade-local
--0.497 SOL; this bot: sim +0.313 vs grade-local +0.323 SOL).
+-0.497 SOL; this bot at 0.10 SOL initial size: sim +0.313 vs grade-local +0.323 SOL).
 
 ## Round 1: mature momentum (rejected)
 
@@ -68,18 +68,30 @@ neighbouring values and rolling 6h windows (9 windows, 2h step):
 
 ## Official local grade
 
-`grade-local --driver process --worktree` on the dev kit: net PnL
-+0.323 SOL, 90 fills over 45 coins, 45 round trips, max drawdown 0.63%,
-28 rejected, 2 failed, guardrails met, two executions reproduced byte for
-byte. (Docker is unavailable on this machine, so the process driver was
-used; the score itself is the server's model, only result_sha256 differs
-by node version.)
+`grade-local --driver process --worktree` on the dev kit at the shipped
+0.12 SOL initial size: net PnL +0.391 SOL, 90 fills over 45 coins, 45
+round trips, max drawdown 0.72%, 28 rejected, 2 failed, guardrails met,
+two executions reproduced byte for byte. Own sim at the same size: full
+window +0.380 SOL; quarters +0.014 / +0.006 / +0.310 / +0.030 SOL.
+(Docker is unavailable on this machine, so the process driver was used;
+the score itself is the server's model, only result_sha256 differs by
+node version.)
+
+`grade-local --stress 10` (run at 0.10 SOL initial size): rebuilt copies
+of the dev window gave median -0.09 SOL, p10 -0.21, p90 +0.02, with 7 of
+10 copies losing money and the dev score above all 10. The surrogates
+resample blocks of trades, which scrambles launch sequences the signal
+reads, but the warning stands: the dev score leans on this window's
+particular coins. Size was kept at 0.12 SOL anyway because the prize
+needs a positive tail (top 10 and above hold-cash), the downside at this
+size is bounded by small stakes, and halving size roughly halves both
+the rolling-window mean and its spread.
 
 ## Caveats
 
 The dev window is one 24h sample from a different day; the final 6h can
 be a different regime (launch counts per hour varied 26-85 in dev). The
-strategy trades only about 6-7 launch coins per 6h at about 0.1 SOL each,
+strategy trades only about 6-7 launch coins per 6h at about 0.12 SOL each,
 so the result is high-variance by design: expected loss is bounded by
 small stakes and probe cost (~0.013 SOL per 6h), while a single runner
 can put the run above hold-cash. Nothing here guarantees a positive
